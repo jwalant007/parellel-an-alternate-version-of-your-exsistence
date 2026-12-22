@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lifeverse/save.schema.json",
+  "title": "LifeverseSaveEnvelope",
+  "type": "object",
+  "required": ["version", "slotId", "savedAt", "scenarioId", "state"],
+  "properties": {
+    "version": { "type": "string" },
+    "slotId": { "type": "string" },
+    "savedAt": { "type": "string", "format": "date-time" },
+    "label": { "type": "string" },
+    "scenarioId": { "type": "string" },
+    "day": { "type": "integer" },
+    "playerName": { "type": "string" },
+    "state": { "type": "object" }
+  }
+}

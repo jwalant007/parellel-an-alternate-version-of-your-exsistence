@@ -1,0 +1,31 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.4",
+  "Category": "",
+  "Description": "LIFEVERSE 2.0 — Modular First-Person AI Life Simulator (Blueprint/C++ Architecture Mirror)",
+  "Modules": [
+    {
+      "Name": "Lifeverse",
+      "Type": "Runtime",
+      "LoadingPhase": "Default",
+      "AdditionalDependencies": [
+        "Engine",
+        "AIModule",
+        "Json",
+        "JsonUtilities",
+        "HTTP",
+        "EnhancedInput"
+      ]
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "EnhancedInput",
+      "Enabled": true
+    },
+    {
+      "Name": "MetaHuman",
+      "Enabled": false
+    }
+  ]
+}

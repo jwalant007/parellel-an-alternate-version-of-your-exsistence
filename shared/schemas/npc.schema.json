@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lifeverse/npc.schema.json",
+  "title": "LifeverseNPC",
+  "type": "object",
+  "required": ["id", "name", "role", "age", "personality", "interests", "schedule", "appearance"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "role": { "type": "string" },
+    "age": { "type": "integer" },
+    "bio": { "type": "string" },
+    "birthdayDay": { "type": "integer", "minimum": 1, "maximum": 365 },
+    "personality": { "type": "array", "items": { "type": "string" } },
+    "interests": { "type": "array", "items": { "type": "string" } },
+    "likes": { "type": "array", "items": { "type": "string" } },
+    "dislikes": { "type": "array", "items": { "type": "string" } },
+    "goals": { "type": "array", "items": { "type": "string" } },
+    "romanceable": { "type": "boolean" },
+    "voiceTone": { "type": "string" },
+    "schedule": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["startHour", "endHour", "locationId", "activity"],
+        "properties": {
+          "startHour": { "type": "number" },
+          "endHour": { "type": "number" },
+          "locationId": { "type": "string" },
+          "activity": { "type": "string" },
+          "weekend": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

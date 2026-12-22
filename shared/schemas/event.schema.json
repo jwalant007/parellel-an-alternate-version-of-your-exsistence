@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lifeverse/event.schema.json",
+  "title": "UnexpectedEvent",
+  "type": "object",
+  "required": ["id", "category", "title", "description", "choices"],
+  "properties": {
+    "id": { "type": "string" },
+    "category": { "enum": ["social", "personal", "career", "sports"] },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "minDay": { "type": "integer" },
+    "requiresFlags": { "type": "array", "items": { "type": "string" } },
+    "locationId": { "type": "string" },
+    "choices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "outcome"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "outcome": { "type": "string" },
+          "setsFlag": { "type": "string" },
+          "statDeltas": { "type": "object" },
+          "npcDeltas": { "type": "object" }
+        }
+      }
+    }
+  }
+}

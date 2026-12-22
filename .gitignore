@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+dist/
+*.local
+
+# Logs & temp
+*.log
+npm-debug.log*
+tsconfig.tsbuildinfo
+
+# Environment / secrets
+.env
+.env.*
+
+# Android / Capacitor build artifacts
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# UE5 generated folders
+ue5-blueprint/Binaries/
+ue5-blueprint/Intermediate/
+ue5-blueprint/Saved/
+ue5-blueprint/DerivedDataCache/
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lifeverse/scenario.schema.json",
+  "title": "LifeverseScenario",
+  "type": "object",
+  "required": ["id", "title", "subtitle", "category", "location", "worldTheme", "startingAge", "startingYear", "season", "defaultPlayer", "npcs", "locations", "butterflyChains", "storyBeats", "events", "endings"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "subtitle": { "type": "string" },
+    "category": { "enum": ["school", "sports", "college", "custom"] },
+    "location": { "type": "string" },
+    "country": { "type": "string" },
+    "worldTheme": { "enum": ["suburban-school", "spain-academy", "university-quad", "custom-city"] },
+    "startingAge": { "type": "integer", "minimum": 13, "maximum": 80 },
+    "startingYear": { "type": "integer" },
+    "season": { "enum": ["Spring", "Summer", "Autumn", "Winter"] },
+    "accentColor": { "type": "string" },
+    "description": { "type": "string" },
+    "npcs": { "type": "array", "items": { "$ref": "npc.schema.json" } },
+    "butterflyChains": { "type": "array", "items": { "$ref": "butterfly.schema.json" } },
+    "events": { "type": "array", "items": { "$ref": "event.schema.json" } }
+  }
+}

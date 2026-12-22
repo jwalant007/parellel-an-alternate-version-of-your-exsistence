@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lifeverse/butterfly.schema.json",
+  "title": "ButterflyNode",
+  "type": "object",
+  "required": ["id", "title", "decisionFlag", "horizon", "dayDelay", "effectSummary"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "decisionFlag": { "type": "string" },
+    "requiresFlags": { "type": "array", "items": { "type": "string" } },
+    "forbidsFlags": { "type": "array", "items": { "type": "string" } },
+    "horizon": { "enum": ["short", "long", "hidden"] },
+    "dayDelay": { "type": "integer", "minimum": 0 },
+    "effectSummary": { "type": "string" },
+    "notificationTitle": { "type": "string" },
+    "notificationBody": { "type": "string" },
+    "unlocksFlag": { "type": "string" },
+    "blocksFlag": { "type": "string" },
+    "npcId": { "type": "string" },
+    "statDeltas": { "type": "object" },
+    "relationshipDeltas": { "type": "object" }
+  }
+}
