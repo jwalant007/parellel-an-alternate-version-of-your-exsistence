@@ -18,27 +18,32 @@ export function pickWeatherForDay(season: Season, day: number): WeatherType {
   // Deterministic pseudo-random based on day so save/load feels consistent
   const hash = Math.abs(Math.sin(day * 12.9898 + season.length * 78.233) * 43758.5453) % 1;
   if (season === 'Winter') {
-    if (hash < 0.25) return 'Snow';
-    if (hash < 0.55) return 'Cloudy';
-    if (hash < 0.75) return 'Windy';
+    if (hash < 0.24) return 'Snow';
+    if (hash < 0.42) return 'Fog';
+    if (hash < 0.65) return 'Cloudy';
+    if (hash < 0.82) return 'Windy';
     return 'Clear';
   }
   if (season === 'Autumn') {
-    if (hash < 0.3) return 'Rain';
-    if (hash < 0.55) return 'Windy';
-    if (hash < 0.78) return 'Cloudy';
+    if (hash < 0.16) return 'Thunderstorm';
+    if (hash < 0.34) return 'Rain';
+    if (hash < 0.48) return 'HeavyRain';
+    if (hash < 0.62) return 'Fog';
+    if (hash < 0.78) return 'Windy';
     return 'GoldenHour';
   }
   if (season === 'Summer') {
-    if (hash < 0.55) return 'Clear';
-    if (hash < 0.78) return 'GoldenHour';
-    if (hash < 0.9) return 'Cloudy';
-    return 'Rain';
+    if (hash < 0.48) return 'Clear';
+    if (hash < 0.7) return 'GoldenHour';
+    if (hash < 0.82) return 'Cloudy';
+    if (hash < 0.92) return 'Rain';
+    return 'Thunderstorm';
   }
   // Spring
-  if (hash < 0.42) return 'Clear';
-  if (hash < 0.65) return 'Cloudy';
-  if (hash < 0.82) return 'Rain';
+  if (hash < 0.35) return 'Clear';
+  if (hash < 0.55) return 'Cloudy';
+  if (hash < 0.68) return 'Rain';
+  if (hash < 0.8) return 'Fog';
   return 'GoldenHour';
 }
 

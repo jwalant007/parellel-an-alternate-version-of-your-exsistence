@@ -19,6 +19,7 @@ import { getRelevantMemories, addMemory, createMemory } from '../src/core/memory
 import { exportSaveJson, importSaveJson } from '../src/core/saveSystem';
 import { revealHiddenConsequences } from '../src/core/butterflyEngine';
 import { rollUnexpectedEvent } from '../src/core/eventEngine';
+import { GRAPHICS_PRESET_ORDER, GRAPHICS_PRESETS, detectRecommendedPreset } from '../src/world/GraphicsSettings';
 
 describe('LIFEVERSE 2.0 Core Systems', () => {
   it('initializes all 4 scenarios cleanly including Custom Life Creator', () => {
@@ -169,5 +170,13 @@ describe('LIFEVERSE 2.0 Core Systems', () => {
     expect(hidden120).toBeDefined();
     expect(hidden120?.hiddenRevealed).toBe(false);
     expect(revealHiddenConsequences(state).find((b) => b.nodeId === 'bf_nk_day120_legacy')?.hiddenRevealed).toBe(true);
+  });
+
+  it('defines all 5 graphics presets and returns a valid auto-detected recommendation', () => {
+    expect(GRAPHICS_PRESET_ORDER).toEqual(['low', 'medium', 'high', 'ultra', 'cinematic']);
+    expect(GRAPHICS_PRESETS.cinematic.shadowMapSize).toBe(4096);
+    expect(GRAPHICS_PRESETS.low.enableShadows).toBe(false);
+    const rec = detectRecommendedPreset();
+    expect(GRAPHICS_PRESET_ORDER).toContain(rec);
   });
 });

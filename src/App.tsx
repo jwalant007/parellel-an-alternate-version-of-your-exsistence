@@ -41,6 +41,7 @@ import {
 } from './core/saveSystem';
 import { audioEngine } from './core/audioEngine';
 import { WorldEngine } from './world/WorldEngine';
+import { GraphicsPresetId, loadSavedGraphicsPreset, saveGraphicsPreset } from './world/GraphicsSettings';
 import { MainMenu } from './ui/MainMenu';
 import { CharacterCreator } from './ui/CharacterCreator';
 import { CustomLifeCreator } from './ui/CustomLifeCreator';
@@ -72,6 +73,7 @@ export default function App() {
   const [pendingEvent, setPendingEvent] = useState<UnexpectedEvent | null>(null);
   const [romanceScene, setRomanceScene] = useState<{ title: string; text: string; npcName: string; stageLabel: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [graphicsPreset, setGraphicsPreset] = useState<GraphicsPresetId>(() => loadSavedGraphicsPreset());
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const worldRef = useRef<WorldEngine | null>(null);
@@ -104,6 +106,7 @@ export default function App() {
         if (!curState || !curScen) return;
         handleWorldInteract(target, curState, curScen);
       },
+      onPhysicsToast: (msg) => showToast(msg),
     });
     worldRef.current = engine;
 
@@ -534,6 +537,22 @@ export default function App() {
             setSaveSlots(listSaveSlots());
             setPauseOpen(false);
             setScreen('menu');
+          }}
+          graphicsPreset={graphicsPreset}
+          onChangeGraphicsPreset={(id) => {
+            setGraphicsPreset(id);
+            saveGraphicsPreset(id);
+            worldRef.current?.applyGraphicsPreset(id);
+            showToast(`Graphics preset set to ${id.toUpperCase()}.`);
+          }}
+          onChangeWeather={(w) => {
+            setGameState({ ...gameState, clock: { ...gameState.clock, weather: w } });
+            audioEngine.setWeatherAmbience(w);
+            showToast(`Weather switched to ${w}.`);
+          }}
+          onTeleportPhysicsSandbox={() => {
+            setPauseOpen(false);
+            worldRef.current?.teleportToPhysicsSandbox();
           }}
         />
       )}

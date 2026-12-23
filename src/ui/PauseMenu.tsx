@@ -10,10 +10,17 @@ import {
   Upload,
   Award,
   Home,
+  Sliders,
 } from 'lucide-react';
-import { AIConfig, GameState, SaveSlotMeta, ScenarioDefinition } from '../types/game';
+import { AIConfig, GameState, SaveSlotMeta, ScenarioDefinition, WeatherType } from '../types/game';
 import { ALL_STAT_KEYS, formatMoney, getStatTier, STAT_META } from '../core/progressionEngine';
 import { getRoutineScore } from '../core/routineEngine';
+import {
+  detectRecommendedPreset,
+  GRAPHICS_PRESET_ORDER,
+  GRAPHICS_PRESETS,
+  GraphicsPresetId,
+} from '../world/GraphicsSettings';
 
 interface PauseMenuProps {
   state: GameState;
@@ -28,6 +35,10 @@ interface PauseMenuProps {
   onOpenSummary: () => void;
   onTriggerTestEvent: () => void;
   onReturnMenu: () => void;
+  graphicsPreset: GraphicsPresetId;
+  onChangeGraphicsPreset: (id: GraphicsPresetId) => void;
+  onChangeWeather: (w: WeatherType) => void;
+  onTeleportPhysicsSandbox: () => void;
 }
 
 export const PauseMenu: React.FC<PauseMenuProps> = ({
@@ -43,9 +54,14 @@ export const PauseMenu: React.FC<PauseMenuProps> = ({
   onOpenSummary,
   onTriggerTestEvent,
   onReturnMenu,
+  graphicsPreset,
+  onChangeGraphicsPreset,
+  onChangeWeather,
+  onTeleportPhysicsSandbox,
 }) => {
-  const [tab, setTab] = useState<'stats' | 'butterfly' | 'save' | 'ai'>('stats');
+  const [tab, setTab] = useState<'stats' | 'butterfly' | 'save' | 'graphics' | 'ai'>('stats');
   const [aiDraft, setAiDraft] = useState<AIConfig>({ ...state.aiConfig });
+  const recommended = detectRecommendedPreset();
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -83,6 +99,7 @@ export const PauseMenu: React.FC<PauseMenuProps> = ({
           <button className={`btn-chip ${tab === 'stats' ? 'active' : ''}`} onClick={() => setTab('stats')}><BarChart3 size={12} style={{ marginRight: 4 }} /> Stats & Routine</button>
           <button className={`btn-chip ${tab === 'butterfly' ? 'active' : ''}`} onClick={() => setTab('butterfly')}><Sparkles size={12} style={{ marginRight: 4 }} /> Butterfly Log</button>
           <button className={`btn-chip ${tab === 'save' ? 'active' : ''}`} onClick={() => setTab('save')}><Save size={12} style={{ marginRight: 4 }} /> Save / Load</button>
+          <button className={`btn-chip ${tab === 'graphics' ? 'active' : ''}`} onClick={() => setTab('graphics')}><Sliders size={12} style={{ marginRight: 4 }} /> Graphics & Physics</button>
           <button className={`btn-chip ${tab === 'ai' ? 'active' : ''}`} onClick={() => setTab('ai')}><Bot size={12} style={{ marginRight: 4 }} /> AI Settings</button>
         </div>
 
@@ -206,6 +223,65 @@ export const PauseMenu: React.FC<PauseMenuProps> = ({
                   <Upload size={14} /> Import JSON Save
                   <input type="file" accept=".json" onChange={handleImportFile} style={{ display: 'none' }} />
                 </label>
+              </div>
+            </div>
+          )}
+
+          {tab === 'graphics' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ background: 'var(--bg-card)', padding: 14, borderRadius: 12 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <strong style={{ fontSize: '0.88rem' }}>Graphics Preset</strong>
+                  <span className="badge" style={{ color: '#4ade80' }}>Recommended: {GRAPHICS_PRESETS[recommended].label}</span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(135px, 1fr))', gap: 8 }}>
+                  {GRAPHICS_PRESET_ORDER.map((id) => {
+                    const p = GRAPHICS_PRESETS[id];
+                    const active = graphicsPreset === id;
+                    return (
+                      <button
+                        key={id}
+                        className={active ? 'btn-primary' : 'btn-secondary'}
+                        onClick={() => onChangeGraphicsPreset(id)}
+                        style={{ flexDirection: 'column', gap: 2, padding: '10px 8px', fontSize: '0.8rem' }}
+                      >
+                        <strong>{p.label}</strong>
+                        <span style={{ fontSize: '0.64rem', opacity: 0.85 }}>{p.shadowMapSize}px shadows</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: 10 }}>
+                  {GRAPHICS_PRESETS[graphicsPreset].description}
+                </div>
+              </div>
+
+              <div style={{ background: 'var(--bg-card)', padding: 14, borderRadius: 12 }}>
+                <strong style={{ fontSize: '0.86rem', display: 'block', marginBottom: 8 }}>Weather & Lighting Tester</strong>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {(['Clear', 'GoldenHour', 'Cloudy', 'Fog', 'Rain', 'HeavyRain', 'Thunderstorm', 'Windy', 'Snow'] as WeatherType[]).map((w) => (
+                    <button
+                      key={w}
+                      className={`btn-chip ${state.clock.weather === w ? 'active' : ''}`}
+                      onClick={() => onChangeWeather(w)}
+                    >
+                      {w}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: 8 }}>
+                  Try <strong>Thunderstorm</strong> for lightning, thunder audio, wet road reflections, puddles, NPC umbrellas & swaying curtains!
+                </div>
+              </div>
+
+              <div style={{ background: 'var(--bg-card)', padding: 14, borderRadius: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <div>
+                  <strong style={{ fontSize: '0.86rem' }}>Physics Test Area</strong>
+                  <div style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: 3 }}>
+                    Hardcover Book, Ceramic Mug, Wooden Chair & Fragile Glass Vase. Grab with [E], throw with [E], drop with [G].
+                  </div>
+                </div>
+                <button className="btn-primary" onClick={onTeleportPhysicsSandbox}>Go There</button>
               </div>
             </div>
           )}

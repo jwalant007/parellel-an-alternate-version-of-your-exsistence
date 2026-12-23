@@ -1,7 +1,16 @@
 export type ScenarioCategory = 'school' | 'sports' | 'college' | 'custom';
 export type WorldTheme = 'suburban-school' | 'spain-academy' | 'university-quad' | 'custom-city';
 export type Season = 'Spring' | 'Summer' | 'Autumn' | 'Winter';
-export type WeatherType = 'Clear' | 'Cloudy' | 'Rain' | 'GoldenHour' | 'Windy' | 'Snow';
+export type WeatherType =
+  | 'Clear'
+  | 'Cloudy'
+  | 'Rain'
+  | 'HeavyRain'
+  | 'Thunderstorm'
+  | 'Fog'
+  | 'GoldenHour'
+  | 'Windy'
+  | 'Snow';
 
 export type StatKey =
   | 'confidence'
@@ -560,7 +569,7 @@ export interface CustomLifeDraft {
 
 export interface InteractableTarget {
   id: string;
-  kind: 'npc' | 'door' | 'bed' | 'shower' | 'sink' | 'wardrobe' | 'fridge' | 'desk' | 'gym' | 'seat' | 'computer' | 'shop' | 'car' | 'ball' | 'cafe';
+  kind: 'npc' | 'door' | 'bed' | 'shower' | 'sink' | 'wardrobe' | 'fridge' | 'desk' | 'gym' | 'seat' | 'computer' | 'shop' | 'car' | 'ball' | 'cafe' | 'physics_prop';
   label: string;
   hint: string;
   npcId?: string;

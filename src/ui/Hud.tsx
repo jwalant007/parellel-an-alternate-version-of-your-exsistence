@@ -1,6 +1,8 @@
 import React from 'react';
 import {
   Cloud,
+  CloudFog,
+  CloudLightning,
   CloudRain,
   Sun,
   Sunset,
@@ -53,7 +55,10 @@ export const Hud: React.FC<HudProps> = ({
 
   const weatherIcon = () => {
     switch (state.clock.weather) {
+      case 'Thunderstorm': return <CloudLightning size={15} color="#fde047" />;
+      case 'HeavyRain': return <CloudRain size={15} color="#60a5fa" />;
       case 'Rain': return <CloudRain size={15} color="#93c5fd" />;
+      case 'Fog': return <CloudFog size={15} color="#cbd5e1" />;
       case 'Cloudy': return <Cloud size={15} color="#cbd5e1" />;
       case 'GoldenHour': return <Sunset size={15} color="#fbbf24" />;
       case 'Windy': return <Wind size={15} color="#a7f3d0" />;
