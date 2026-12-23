@@ -7,6 +7,11 @@ export default defineConfig({
     port: 5173,
     host: '127.0.0.1',
   },
+  preview: {
+    host: '0.0.0.0',
+    port: Number(process.env.PORT) || 4173,
+    allowedHosts: true,
+  },
   build: {
     target: 'es2022',
     sourcemap: false,
