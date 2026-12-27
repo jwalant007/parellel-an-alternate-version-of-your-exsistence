@@ -152,9 +152,16 @@ export class PhysicsWorld {
       const b = this.bodies[i];
       if (b.broken || b.id === this.heldBodyId || b.sleeping) continue;
 
-      // Gravity + drag
+      // Gravity + aerodynamic drag
       b.vel.y -= this.gravity * dt;
-      b.vel.multiplyScalar(Math.max(0, 1 - dt * 0.18));
+      b.vel.multiplyScalar(Math.max(0, 1 - dt * (b.material === 'rubber' ? 0.24 : 0.18)));
+
+      // Aerodynamic Magnus spin curve force for footballs / spheres (F_magnus = k * (ω × v))
+      if (b.material === 'rubber' && b.mesh.position.y > b.halfHeight + 0.08 && b.angVel.lengthSq() > 0.2) {
+        const magnus = new THREE.Vector3().crossVectors(b.angVel, b.vel).multiplyScalar(0.055 * dt);
+        b.vel.add(magnus);
+        b.angVel.multiplyScalar(Math.max(0, 1 - dt * 0.45));
+      }
 
       const nextX = THREE.MathUtils.clamp(b.mesh.position.x + b.vel.x * dt, -46, 46);
       const nextZ = THREE.MathUtils.clamp(b.mesh.position.z + b.vel.z * dt, -46, 46);

@@ -19,7 +19,8 @@ import { getRelevantMemories, addMemory, createMemory } from '../src/core/memory
 import { exportSaveJson, importSaveJson } from '../src/core/saveSystem';
 import { revealHiddenConsequences } from '../src/core/butterflyEngine';
 import { rollUnexpectedEvent } from '../src/core/eventEngine';
-import { GRAPHICS_PRESET_ORDER, GRAPHICS_PRESETS, detectRecommendedPreset } from '../src/world/GraphicsSettings';
+import { GRAPHICS_PRESET_ORDER, GRAPHICS_PRESETS, buildOptionsFromPreset, detectRecommendedPreset } from '../src/world/GraphicsSettings';
+import { computeClothSway, FABRIC_PROFILES } from '../src/world/ClothMaterials';
 
 describe('LIFEVERSE 2.0 Core Systems', () => {
   it('initializes all 4 scenarios cleanly including Custom Life Creator', () => {
@@ -178,5 +179,15 @@ describe('LIFEVERSE 2.0 Core Systems', () => {
     expect(GRAPHICS_PRESETS.low.enableShadows).toBe(false);
     const rec = detectRecommendedPreset();
     expect(GRAPHICS_PRESET_ORDER).toContain(rec);
+    expect(buildOptionsFromPreset('low').enableIBLReflections).toBe(false);
+    expect(buildOptionsFromPreset('ultra').enableIBLReflections).toBe(true);
+  });
+
+  it('computes distinct fabric-specific cloth sway profiles', () => {
+    expect(Object.keys(FABRIC_PROFILES)).toEqual(['cotton', 'denim', 'wool', 'leather', 'polyester']);
+    const poly = Math.abs(computeClothSway('polyester', 8, 1.0, 0));
+    const leather = Math.abs(computeClothSway('leather', 8, 1.0, 0));
+    expect(FABRIC_PROFILES.polyester.windResponse).toBeGreaterThan(FABRIC_PROFILES.leather.windResponse);
+    expect(poly).toBeGreaterThan(leather);
   });
 });

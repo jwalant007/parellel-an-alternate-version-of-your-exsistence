@@ -19,6 +19,7 @@ import {
   detectRecommendedPreset,
   GRAPHICS_PRESET_ORDER,
   GRAPHICS_PRESETS,
+  GraphicsOptions,
   GraphicsPresetId,
 } from '../world/GraphicsSettings';
 
@@ -36,7 +37,9 @@ interface PauseMenuProps {
   onTriggerTestEvent: () => void;
   onReturnMenu: () => void;
   graphicsPreset: GraphicsPresetId;
+  graphicsOptions: GraphicsOptions;
   onChangeGraphicsPreset: (id: GraphicsPresetId) => void;
+  onChangeGraphicsOptions: (opts: GraphicsOptions) => void;
   onChangeWeather: (w: WeatherType) => void;
   onTeleportPhysicsSandbox: () => void;
 }
@@ -55,7 +58,9 @@ export const PauseMenu: React.FC<PauseMenuProps> = ({
   onTriggerTestEvent,
   onReturnMenu,
   graphicsPreset,
+  graphicsOptions,
   onChangeGraphicsPreset,
+  onChangeGraphicsOptions,
   onChangeWeather,
   onTeleportPhysicsSandbox,
 }) => {
@@ -253,6 +258,46 @@ export const PauseMenu: React.FC<PauseMenuProps> = ({
                 </div>
                 <div style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: 10 }}>
                   {GRAPHICS_PRESETS[graphicsPreset].description}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))', gap: 8, marginTop: 12 }}>
+                  {(
+                    [
+                      ['enableIBLReflections', 'IBL / Reflections'],
+                      ['enableShadows', 'Dynamic Shadows'],
+                      ['enablePuddles', 'Rain Puddles & Ripples'],
+                      ['enableWeatherEffects', 'Weather Particles'],
+                      ['enableClothAndHair', 'Cloth & Hair Physics'],
+                      ['enableCinematicCamera', 'Cinematic Dialogue FOV'],
+                    ] as Array<[keyof GraphicsOptions, string]>
+                  ).map(([key, label]) => (
+                    <label
+                      key={key}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 7,
+                        fontSize: '0.76rem',
+                        color: '#cbd5e1',
+                        background: 'rgba(255,255,255,0.04)',
+                        padding: '7px 10px',
+                        borderRadius: 9,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={Boolean(graphicsOptions[key])}
+                        onChange={(e) =>
+                          onChangeGraphicsOptions({ ...graphicsOptions, [key]: e.target.checked })
+                        }
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+                <div style={{ fontSize: '0.68rem', color: '#64748b', marginTop: 8 }}>
+                  Note: Hardware DXR ray tracing & Path Tracing require UE5.4+ (see <code>ue5-blueprint/Config/DefaultRayTracingAndAnimation.ini</code>).
+                  WebGL uses real-time PMREM environment reflections so the game stays playable everywhere.
                 </div>
               </div>
 

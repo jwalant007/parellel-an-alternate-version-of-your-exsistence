@@ -41,7 +41,14 @@ import {
 } from './core/saveSystem';
 import { audioEngine } from './core/audioEngine';
 import { WorldEngine } from './world/WorldEngine';
-import { GraphicsPresetId, loadSavedGraphicsPreset, saveGraphicsPreset } from './world/GraphicsSettings';
+import {
+  buildOptionsFromPreset,
+  GraphicsOptions,
+  GraphicsPresetId,
+  loadSavedGraphicsOptions,
+  saveGraphicsOptions,
+  saveGraphicsPreset,
+} from './world/GraphicsSettings';
 import { MainMenu } from './ui/MainMenu';
 import { CharacterCreator } from './ui/CharacterCreator';
 import { CustomLifeCreator } from './ui/CustomLifeCreator';
@@ -73,7 +80,8 @@ export default function App() {
   const [pendingEvent, setPendingEvent] = useState<UnexpectedEvent | null>(null);
   const [romanceScene, setRomanceScene] = useState<{ title: string; text: string; npcName: string; stageLabel: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [graphicsPreset, setGraphicsPreset] = useState<GraphicsPresetId>(() => loadSavedGraphicsPreset());
+  const [graphicsOptions, setGraphicsOptions] = useState<GraphicsOptions>(() => loadSavedGraphicsOptions());
+  const graphicsPreset = graphicsOptions.preset;
 
   const mountRef = useRef<HTMLDivElement | null>(null);
   const worldRef = useRef<WorldEngine | null>(null);
@@ -539,11 +547,19 @@ export default function App() {
             setScreen('menu');
           }}
           graphicsPreset={graphicsPreset}
+          graphicsOptions={graphicsOptions}
           onChangeGraphicsPreset={(id) => {
-            setGraphicsPreset(id);
+            const next = buildOptionsFromPreset(id);
+            setGraphicsOptions(next);
             saveGraphicsPreset(id);
-            worldRef.current?.applyGraphicsPreset(id);
+            saveGraphicsOptions(next);
+            worldRef.current?.applyGraphicsOptions(next);
             showToast(`Graphics preset set to ${id.toUpperCase()}.`);
+          }}
+          onChangeGraphicsOptions={(opts) => {
+            setGraphicsOptions(opts);
+            saveGraphicsOptions(opts);
+            worldRef.current?.applyGraphicsOptions(opts);
           }}
           onChangeWeather={(w) => {
             setGameState({ ...gameState, clock: { ...gameState.clock, weather: w } });

@@ -1,0 +1,58 @@
+{
+  "pipelineVersion": "1.0.0",
+  "scaleConvention": "1 Blender unit = 1.0 meter (Three.js 1 unit = 1m, UE5 FBX 100cm)",
+  "namingPrefixes": {
+    "staticMesh": "SM_",
+    "skeletalMesh": "SK_",
+    "material": "M_",
+    "materialInstance": "MI_",
+    "texture": "T_",
+    "animation": "A_"
+  },
+  "pbrChannels": ["BaseColor", "Normal", "Roughness", "Metallic", "AmbientOcclusion", "Displacement"],
+  "skeletonStandard": "UE5_Mannequin_Compatible / Mixamo Retarget",
+  "lodTargets": {
+    "LOD0": 1.0,
+    "LOD1": 0.55,
+    "LOD2": 0.25,
+    "LOD3": 0.1
+  },
+  "assets": [
+    {
+      "id": "football_match",
+      "category": "sports",
+      "glbPath": "/models/football_match.glb",
+      "fbxPath": "ue5-blueprint/Content/Imports/football_match.fbx",
+      "material": "M_Football_Leather",
+      "clothType": null,
+      "naniteEligible": true
+    },
+    {
+      "id": "glass_vase",
+      "category": "interior_prop",
+      "glbPath": "/models/glass_vase.glb",
+      "fbxPath": "ue5-blueprint/Content/Imports/glass_vase.fbx",
+      "material": "M_Clear_Glass",
+      "clothType": null,
+      "naniteEligible": false
+    },
+    {
+      "id": "hardcover_book",
+      "category": "interior_prop",
+      "glbPath": "/models/hardcover_book.glb",
+      "fbxPath": "ue5-blueprint/Content/Imports/hardcover_book.fbx",
+      "material": "M_Book_Cloth",
+      "clothType": "cotton",
+      "naniteEligible": true
+    },
+    {
+      "id": "cafe_chair",
+      "category": "furniture",
+      "glbPath": "/models/cafe_chair.glb",
+      "fbxPath": "ue5-blueprint/Content/Imports/cafe_chair.fbx",
+      "material": "M_Oak_Wood",
+      "clothType": null,
+      "naniteEligible": true
+    }
+  ]
+}

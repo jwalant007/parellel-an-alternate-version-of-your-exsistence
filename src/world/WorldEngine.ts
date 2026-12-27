@@ -10,7 +10,15 @@ import { buildWorld, BuiltWorld } from './WorldBuilder';
 import { createNpcVisual, NpcVisual, updateNpcVisual } from './NpcRenderer';
 import { FirstPersonHands } from './FirstPersonHands';
 import { PhysicsWorld } from './PhysicsEngine';
-import { GRAPHICS_PRESETS, GraphicsPresetId, loadSavedGraphicsPreset } from './GraphicsSettings';
+import {
+  buildOptionsFromPreset,
+  GRAPHICS_PRESETS,
+  GraphicsOptions,
+  GraphicsPresetId,
+  loadSavedGraphicsOptions,
+} from './GraphicsSettings';
+import { EnvironmentIBL } from './EnvironmentIBL';
+import { computeClothSway } from './ClothMaterials';
 
 export interface WorldCallbacks {
   onHoverTarget: (target: InteractableTarget | null) => void;
@@ -28,12 +36,15 @@ export class WorldEngine {
   private hemiLight: THREE.HemisphereLight;
   private built: BuiltWorld;
   private physics: PhysicsWorld;
+  private ibl: EnvironmentIBL;
+  private rippleRings: Array<{ mesh: THREE.Mesh; phase: number; maxScale: number }> = [];
   private npcVisuals: Map<string, NpcVisual> = new Map();
   private hands: FirstPersonHands;
   private scenario: ScenarioDefinition;
   private state: GameState;
   private callbacks: WorldCallbacks;
-  private presetId: GraphicsPresetId = loadSavedGraphicsPreset();
+  private options: GraphicsOptions = loadSavedGraphicsOptions();
+  private presetId: GraphicsPresetId = this.options.preset;
 
   private keys = new Set<string>();
   private yaw = -0.35;
@@ -97,6 +108,10 @@ export class WorldEngine {
     container.innerHTML = '';
     container.appendChild(this.renderer.domElement);
 
+    // Real-time procedural PMREM Image-Based Lighting & Reflections
+    this.ibl = new EnvironmentIBL(this.renderer);
+    this.ibl.update(this.scene, initialState.clock.hour, initialState.clock.weather, this.options.enableIBLReflections);
+
     this.hemiLight = new THREE.HemisphereLight('#d9eeff', '#4b5563', 0.92);
     this.scene.add(this.hemiLight);
 
@@ -115,6 +130,23 @@ export class WorldEngine {
     this.scene.add(this.sunLight);
 
     this.built = buildWorld(this.scene, scenario);
+
+    // Animated expanding water ripples on puddles & park fountain
+    const ringGeo = new THREE.RingGeometry(0.18, 0.24, 24);
+    for (let i = 0; i < this.built.puddles.length; i++) {
+      const p = this.built.puddles[i];
+      const rMat = new THREE.MeshBasicMaterial({
+        color: '#dbeafe',
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+      });
+      const ring = new THREE.Mesh(ringGeo, rMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(p.position.x, 0.045, p.position.z);
+      this.scene.add(ring);
+      this.rippleRings.push({ mesh: ring, phase: i * 0.65, maxScale: 4.5 });
+    }
 
     // Initialize rigid-body physics world with sound & shatter callbacks
     this.physics = new PhysicsWorld(this.scene, {
@@ -151,18 +183,24 @@ export class WorldEngine {
   }
 
   applyGraphicsPreset(id: GraphicsPresetId) {
-    this.presetId = id;
-    const p = GRAPHICS_PRESETS[id];
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, p.pixelRatioCap));
-    this.renderer.shadowMap.enabled = p.enableShadows;
+    this.applyGraphicsOptions(buildOptionsFromPreset(id));
+  }
+
+  applyGraphicsOptions(opts: GraphicsOptions) {
+    this.options = opts;
+    this.presetId = opts.preset;
+    const p = GRAPHICS_PRESETS[opts.preset];
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.pixelRatioCap));
+    this.renderer.shadowMap.enabled = opts.enableShadows;
     this.renderer.toneMappingExposure = p.exposure;
-    this.sunLight.castShadow = p.enableShadows;
-    this.sunLight.shadow.mapSize.set(p.shadowMapSize, p.shadowMapSize);
+    this.sunLight.castShadow = opts.enableShadows;
+    this.sunLight.shadow.mapSize.set(opts.shadowMapSize, opts.shadowMapSize);
     this.sunLight.shadow.map?.dispose();
     this.sunLight.shadow.map = null;
-    this.camera.far = p.drawDistance;
+    this.camera.far = opts.drawDistance;
     this.camera.updateProjectionMatrix();
-    this.built.weatherParticles.geometry.setDrawRange(0, Math.min(1400, p.weatherParticleCount));
+    this.built.weatherParticles.geometry.setDrawRange(0, Math.min(1400, opts.weatherParticleCount));
+    this.ibl.update(this.scene, this.state.clock.hour, this.state.clock.weather, opts.enableIBLReflections);
   }
 
   updateState(state: GameState, paused: boolean, phoneOpen: boolean) {
@@ -435,15 +473,31 @@ export class WorldEngine {
       22,
     );
 
+    // Update real-time PMREM environment map for reflections
+    this.ibl.update(this.scene, hour, weather, this.options.enableIBLReflections);
+
     // Wet road sheen & reflective puddles during rain
-    const targetRoughness = isWet ? 0.22 : 0.88;
-    const targetMetal = isWet ? 0.48 : 0.06;
+    const targetRoughness = isWet ? 0.16 : 0.88;
+    const targetMetal = isWet ? 0.58 : 0.06;
     this.built.roadMat.roughness = THREE.MathUtils.lerp(this.built.roadMat.roughness, targetRoughness, dt * 1.6);
     this.built.roadMat.metalness = THREE.MathUtils.lerp(this.built.roadMat.metalness, targetMetal, dt * 1.6);
-    const puddleAlphaTarget = isWet && preset.enablePuddles ? 0.68 : 0.0;
+    const puddleAlphaTarget = isWet && this.options.enablePuddles ? 0.72 : 0.0;
     for (const p of this.built.puddles) {
       const mat = p.material as THREE.MeshStandardMaterial;
       mat.opacity = THREE.MathUtils.lerp(mat.opacity, puddleAlphaTarget, dt * 1.5);
+    }
+
+    // Expanding raindrop ripples on puddles
+    for (const rr of this.rippleRings) {
+      const mat = rr.mesh.material as THREE.MeshBasicMaterial;
+      if (isWet && this.options.enablePuddles && this.options.enableWeatherEffects) {
+        rr.phase = (rr.phase + dt * 0.95) % 1.0;
+        const sc = 0.4 + rr.phase * rr.maxScale;
+        rr.mesh.scale.set(sc, sc, 1);
+        mat.opacity = (1.0 - rr.phase) * 0.42;
+      } else {
+        mat.opacity = 0;
+      }
     }
 
     // Streetlamps & warm windows
@@ -459,7 +513,7 @@ export class WorldEngine {
     }
 
     // Weather precipitation
-    const showPrecip = isWet || weather === 'Snow';
+    const showPrecip = this.options.enableWeatherEffects && (isWet || weather === 'Snow');
     this.built.weatherParticles.visible = showPrecip;
     if (showPrecip) {
       const pMat = this.built.weatherParticles.material as THREE.PointsMaterial;
@@ -548,7 +602,11 @@ export class WorldEngine {
     this.camera.rotation.y = this.yaw;
     this.camera.rotation.x = this.pitch;
 
-    const targetFov = this.state.isDriving ? preset.fovBase + Math.min(10, moveSpeed * 0.65) : moveSpeed > 6 ? preset.fovBase + 4 : preset.fovBase;
+    const targetFov = this.state.isDriving
+      ? preset.fovBase + Math.min(10, moveSpeed * 0.65)
+      : this.paused && this.options.enableCinematicCamera
+        ? preset.fovBase - 6
+        : moveSpeed > 6 ? preset.fovBase + 4 : preset.fovBase;
     if (Math.abs(this.camera.fov - targetFov) > 0.1) {
       this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, targetFov, dt * 6);
       this.camera.updateProjectionMatrix();
@@ -561,10 +619,15 @@ export class WorldEngine {
       d.mesh.rotation.y = THREE.MathUtils.lerp(d.mesh.rotation.y, target, dt * 7);
     }
 
-    // Curtain cloth sway in wind
-    const windStrength = this.state.clock.weather === 'Thunderstorm' ? 0.28 : this.state.clock.weather === 'Windy' ? 0.2 : 0.06;
+    // Curtain cloth sway driven by real fabric physics profile (cotton)
+    const windSpeed =
+      this.state.clock.weather === 'Thunderstorm' ? 9.5 :
+      this.state.clock.weather === 'Windy' ? 7.0 :
+      this.state.clock.weather === 'HeavyRain' ? 5.2 : 1.8;
     for (let i = 0; i < this.built.curtains.length; i++) {
-      this.built.curtains[i].rotation.x = Math.sin(this.elapsed * 2.2 + i * 1.3) * windStrength;
+      this.built.curtains[i].rotation.x = this.options.enableClothAndHair
+        ? computeClothSway('cotton', windSpeed, this.elapsed, i * 1.3)
+        : 0;
     }
 
     this.built.fountainRing.position.y = 0.56 + Math.sin(this.elapsed * 3) * 0.025;
@@ -672,6 +735,7 @@ export class WorldEngine {
     this.renderer.domElement.removeEventListener('touchmove', this.onTouchMove);
     this.renderer.domElement.removeEventListener('touchend', this.onTouchEnd);
     this.renderer.domElement.removeEventListener('touchcancel', this.onTouchEnd);
+    this.ibl.dispose();
     this.renderer.dispose();
   }
 }
